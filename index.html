@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ledgerly — Expense Tracker &amp; Budget Planner</title>
+<meta name="description" content="Track income and expenses, plan monthly budgets by category, and visualise spending. All data stays in your browser.">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M9 8h4v13h10v3H9z' fill='white'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#" aria-label="Ledgerly home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="30" height="30"><rect width="32" height="32" rx="8" fill="#14b8a6"/><path d="M9 7h4.5v14H24v4H9z" fill="#fff"/><circle cx="23.5" cy="9" r="3" fill="#fbbf24"/></svg>
+      </span>
+      <span class="brand-text">Ledgerly<small>Expense tracker &amp; budget planner</small></span>
+    </a>
+
+    <div class="month-nav" aria-label="Month selector">
+      <button type="button" id="prevMonth" class="icon-btn" aria-label="Previous month">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="month-label"><span id="monthLabel">December 2026</span><small id="monthSub">Current month</small></div>
+      <button type="button" id="nextMonth" class="icon-btn" aria-label="Next month">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button type="button" id="todayBtn" class="btn btn-ghost btn-sm">Today</button>
+    </div>
+
+    <div class="top-actions">
+      <label class="currency-wrap">
+        <span class="sr-only">Currency</span>
+        <select id="currencySelect" aria-label="Currency">
+          <option value="USD">USD $</option>
+          <option value="EUR">EUR €</option>
+          <option value="EGP">EGP E£</option>
+          <option value="GBP">GBP £</option>
+        </select>
+      </label>
+      <button type="button" id="exportBtn" class="btn btn-outline">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+        Export CSV
+      </button>
+      <label class="btn btn-outline file-btn" for="importFile">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L8 7m4-4l4 4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+        Import
+      </label>
+      <input type="file" id="importFile" accept=".csv,text/csv" hidden>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <!-- Summary cards -->
+  <section class="cards" aria-label="Monthly summary">
+    <article class="card stat stat-balance">
+      <div class="stat-head"><span>Total balance</span>
+        <span class="stat-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span>
+      </div>
+      <strong id="statBalance">$0.00</strong>
+      <small id="statBalanceNote">All time, all transactions</small>
+    </article>
+    <article class="card stat stat-income">
+      <div class="stat-head"><span>Income this month</span>
+        <span class="stat-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6 4 4 6-7"/><path d="M15 8h5v5"/></svg></span>
+      </div>
+      <strong id="statIncome">$0.00</strong>
+      <small id="statIncomeNote">0 income entries</small>
+    </article>
+    <article class="card stat stat-expense">
+      <div class="stat-head"><span>Expenses this month</span>
+        <span class="stat-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l6 6 4-4 6 7"/><path d="M15 16h5v-5"/></svg></span>
+      </div>
+      <strong id="statExpenses">$0.00</strong>
+      <small id="statExpensesNote">0 expense entries</small>
+    </article>
+    <article class="card stat stat-savings">
+      <div class="stat-head"><span>Savings rate</span>
+        <span class="stat-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+      </div>
+      <strong id="statSavings">—</strong>
+      <div class="savings-bar" aria-hidden="true"><span id="savingsBarFill"></span></div>
+      <small id="statSavingsNote">Share of income kept</small>
+    </article>
+  </section>
+
+  <div class="layout">
+    <!-- Left column -->
+    <div class="col col-side">
+      <section class="card panel" aria-labelledby="formTitle">
+        <h2 id="formTitle">Add transaction</h2>
+        <p class="panel-sub" id="formSub">Record income or an expense. It is saved instantly in your browser.</p>
+
+        <div class="type-toggle" role="group" aria-label="Transaction type">
+          <button type="button" id="typeExpense" class="type-btn is-active" data-type="expense">Expense</button>
+          <button type="button" id="typeIncome" class="type-btn" data-type="income">Income</button>
+        </div>
+
+        <form id="txForm" novalidate>
+          <input type="hidden" id="txId">
+          <label class="field">
+            <span>Amount <em>*</em></span>
+            <span class="amount-wrap"><span id="amountSymbol">$</span><input type="number" id="txAmount" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required></span>
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>Category</span>
+              <select id="txCategory"></select>
+            </label>
+            <label class="field">
+              <span>Date</span>
+              <input type="date" id="txDate" required>
+            </label>
+          </div>
+          <label class="field">
+            <span>Note</span>
+            <input type="text" id="txNote" maxlength="90" placeholder="e.g. Weekly groceries at the market">
+          </label>
+          <p class="form-error" id="formError" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submitBtn">Add expense</button>
+            <button type="button" class="btn btn-ghost" id="cancelEditBtn" hidden>Cancel edit</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card panel" aria-labelledby="budgetTitle">
+        <div class="panel-head">
+          <div>
+            <h2 id="budgetTitle">Monthly budgets</h2>
+            <p class="panel-sub">Set a limit per category for <span id="budgetMonthLabel">this month</span>. Bars turn red when you go over.</p>
+          </div>
+        </div>
+        <div id="budgetList" class="budget-list"></div>
+        <p class="budget-total" id="budgetTotal"></p>
+      </section>
+    </div>
+
+    <!-- Right column -->
+    <div class="col col-main">
+      <section class="charts" aria-label="Charts">
+        <article class="card panel chart-panel">
+          <h2>Spending by category</h2>
+          <p class="panel-sub">Where the money went this month</p>
+          <div class="donut-wrap">
+            <canvas id="donutChart" width="260" height="260" role="img" aria-label="Donut chart of expenses by category"></canvas>
+            <div class="donut-center" id="donutCenter"><strong>—</strong><small>total spent</small></div>
+          </div>
+          <ul id="donutLegend" class="legend"></ul>
+          <p class="empty-note" id="donutEmpty" hidden>No expenses recorded this month yet. Add one on the left and the chart will appear here.</p>
+        </article>
+
+        <article class="card panel chart-panel">
+          <h2>Daily spending</h2>
+          <p class="panel-sub">Expenses per day — hover a bar for the exact amount</p>
+          <canvas id="barChart" height="260" role="img" aria-label="Bar chart of daily spending"></canvas>
+          <div class="bar-tooltip" id="barTooltip" hidden></div>
+          <div class="chart-foot">
+            <span id="barPeak">Peak day: —</span>
+            <span id="barAvg">Daily average: —</span>
+          </div>
+          <p class="empty-note" id="barEmpty" hidden>Nothing spent this month, so there is nothing to plot yet.</p>
+        </article>
+      </section>
+
+      <section class="card panel" aria-labelledby="listTitle">
+        <div class="panel-head list-head">
+          <div>
+            <h2 id="listTitle">Transactions</h2>
+            <p class="panel-sub" id="listSub">Showing this month</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm danger-ghost" id="resetBtn">Reset demo data</button>
+        </div>
+
+        <div class="filters">
+          <label class="search-wrap">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" id="searchInput" placeholder="Search notes or categories…" aria-label="Search transactions">
+          </label>
+          <select id="filterCategory" aria-label="Filter by category"><option value="">All categories</option></select>
+          <select id="filterType" aria-label="Filter by type">
+            <option value="">Income &amp; expenses</option>
+            <option value="expense">Expenses only</option>
+            <option value="income">Income only</option>
+          </select>
+          <select id="sortSelect" aria-label="Sort transactions">
+            <option value="date-desc">Newest first</option>
+            <option value="date-asc">Oldest first</option>
+            <option value="amount-desc">Amount: high to low</option>
+            <option value="amount-asc">Amount: low to high</option>
+          </select>
+        </div>
+
+        <ul id="txList" class="tx-list"></ul>
+        <div class="empty-state" id="txEmpty" hidden>
+          <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+          <strong>No transactions match</strong>
+          <p>Try a different month, clear the search, or add a new transaction.</p>
+          <button type="button" class="btn btn-outline btn-sm" id="clearFiltersBtn">Clear filters</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p><strong>Ledgerly</strong> is a demo app. Your data never leaves this browser — transactions, budgets and settings are stored only in <code>localStorage</code>. Export a CSV any time to keep a copy.</p>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/main.js"></script>
+</body>
+</html>
